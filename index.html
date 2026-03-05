@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Lab — RecargaPay Dev Session</title>
+<style>
+  /* === RESET & BASE === */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0f;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* === SLIDE CONTAINER === */
+  .deck {
+    display: flex;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100vh;
+  }
+  .slide {
+    min-width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem 6rem;
+    position: relative;
+  }
+
+  /* === BACKGROUNDS === */
+  .slide--title { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+  .slide--agenda { background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%); }
+  .slide--project { background: linear-gradient(160deg, #0d1117 0%, #161b22 100%); }
+  .slide--detail { background: #0d1117; }
+  .slide--hands-on { background: linear-gradient(135deg, #0b3d0b 0%, #0d1117 80%); }
+  .slide--closing { background: linear-gradient(135deg, #24243e 0%, #302b63 50%, #0f0c29 100%); }
+
+  /* === TYPOGRAPHY === */
+  h1 { font-size: 3.2rem; font-weight: 700; line-height: 1.15; margin-bottom: 1rem; }
+  h2 { font-size: 2.4rem; font-weight: 600; line-height: 1.2; margin-bottom: 0.8rem; }
+  h3 { font-size: 1.6rem; font-weight: 600; color: #a78bfa; margin-bottom: 0.6rem; }
+  p, li { font-size: 1.15rem; line-height: 1.6; color: #b0b0c0; }
+  .subtitle { font-size: 1.4rem; color: #8b8ba8; font-weight: 400; margin-bottom: 2rem; }
+
+  /* === ACCENT COLORS === */
+  .accent-purple { color: #a78bfa; }
+  .accent-green { color: #4ade80; }
+  .accent-orange { color: #fb923c; }
+  .accent-blue { color: #60a5fa; }
+  .accent-red { color: #f87171; }
+
+  /* === BADGES === */
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .badge--project1 { background: rgba(167,139,250,0.2); color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
+  .badge--project2 { background: rgba(74,222,128,0.2); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .badge--warning { background: rgba(251,146,60,0.2); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+
+  /* === CONTENT CONTAINERS === */
+  .content { max-width: 1100px; width: 100%; }
+  .content-wide { max-width: 1300px; width: 100%; }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.2rem;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.15); }
+  .card--purple { border-left: 3px solid #a78bfa; }
+  .card--green { border-left: 3px solid #4ade80; }
+  .card--orange { border-left: 3px solid #fb923c; }
+
+  /* === GRID === */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; }
+
+  /* === LISTS === */
+  ul { list-style: none; padding: 0; }
+  ul li { padding: 0.4rem 0; padding-left: 1.5rem; position: relative; }
+  ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #a78bfa;
+    font-weight: bold;
+  }
+  .list-green li::before { color: #4ade80; }
+  .list-orange li::before { color: #fb923c; }
+
+  ol { padding-left: 1.5rem; }
+  ol li { padding: 0.4rem 0; }
+  ol li::marker { color: #a78bfa; font-weight: 700; }
+
+  /* === CODE === */
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+    background: rgba(255,255,255,0.06);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #e2b3ff;
+  }
+  pre {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: #c9d1d9; }
+  .comment { color: #6a737d; }
+  .keyword { color: #ff7b72; }
+  .string { color: #a5d6ff; }
+  .annotation { color: #d2a8ff; }
+
+  /* === DIAGRAM / FLOW === */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: rgba(167,139,250,0.1);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #d4c4f7;
+    text-align: center;
+  }
+  .flow-arrow { color: #555; font-size: 1.5rem; }
+  .flow-step--green { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.3); color: #b3f0c9; }
+
+  /* === TABLE === */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td {
+    text-align: left;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.95rem;
+  }
+  th { color: #a78bfa; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* === NAVIGATION === */
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 100;
+  }
+  .nav button {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #ccc;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #a78bfa, #4ade80);
+    transition: width 0.5s;
+    z-index: 100;
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 1.8rem;
+    left: 2rem;
+    font-size: 0.85rem;
+    color: #555;
+    z-index: 100;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* === SPEAKER NOTES (hidden, print only) === */
+  .notes { display: none; }
+
+  /* === HIGHLIGHT BOX === */
+  .highlight-box {
+    background: rgba(251,146,60,0.08);
+    border: 1px solid rgba(251,146,60,0.25);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .highlight-box--green {
+    background: rgba(74,222,128,0.08);
+    border-color: rgba(74,222,128,0.25);
+  }
+  .highlight-box--purple {
+    background: rgba(167,139,250,0.08);
+    border-color: rgba(167,139,250,0.25);
+  }
+
+  /* === STEP COUNTER === */
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(167,139,250,0.2);
+    color: #a78bfa;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-right: 0.6rem;
+    flex-shrink: 0;
+  }
+  .step-num--green { background: rgba(74,222,128,0.2); color: #4ade80; }
+
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  /* === EMOJI ICON STRIP === */
+  .emoji-strip {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.3rem;
+  }
+
+  /* === RESPONSIVE === */
+
+  /* Tablets & small laptops */
+  @media (max-width: 1200px) {
+    html { font-size: 16px; }
+    .slide { padding: 3rem 4rem; }
+    h1 { font-size: 2.6rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.3rem; }
+    pre { font-size: 0.8rem; padding: 1rem; }
+  }
+
+  /* Small tablets & large phones landscape */
+  @media (max-width: 900px) {
+    html { font-size: 14px; }
+    .slide { padding: 2rem 2.5rem; }
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.7rem; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .card { padding: 1.4rem; }
+    .nav { bottom: 1rem; right: 1rem; }
+    .slide-counter { bottom: 1.2rem; left: 1rem; }
+    table { font-size: 0.85rem; }
+    th, td { padding: 0.4rem 0.6rem; }
+  }
+
+  /* Phones portrait */
+  @media (max-width: 600px) {
+    html { font-size: 12px; }
+    .slide { padding: 1.5rem 1.5rem; }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.15rem; }
+    .subtitle { font-size: 1rem; }
+    p, li { font-size: 1rem; }
+    pre { font-size: 0.7rem; padding: 0.8rem; }
+    code { font-size: 0.75rem; padding: 0.1rem 0.3rem; }
+    .card { padding: 1rem; margin-bottom: 0.8rem; }
+    .badge { font-size: 0.65rem; padding: 0.2rem 0.5rem; }
+    .step-num { width: 1.6rem; height: 1.6rem; font-size: 0.75rem; }
+    .nav button { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+    .content { max-width: 100%; }
+    .content-wide { max-width: 100%; }
+    .highlight-box { padding: 0.8rem 1rem; }
+  }
+
+  /* Very small screens — allow vertical scroll per slide */
+  @media (max-height: 600px) {
+    .slide {
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding-top: 1.5rem;
+      padding-bottom: 3rem;
+    }
+  }
+
+  /* Handle tall content that overflows on any screen */
+  @media (max-height: 800px) {
+    .slide { padding-top: 2rem; padding-bottom: 3rem; }
+    h1 { font-size: 2.4rem; }
+    h2 { font-size: 1.8rem; }
+    .card { padding: 1.2rem; margin-bottom: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="slide-counter" id="counter"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ============================== SLIDE 0: TITLE ============================== -->
+  <section class="slide slide--title">
+    <div class="content" style="text-align:center;">
+      <p style="font-size:3.5rem; margin-bottom:0.5rem;">&#x1F9E0;</p>
+      <h1>Claude Lab</h1>
+      <p class="subtitle">2-Hour Hands-On Session &mdash; AI-Assisted Engineering</p>
+      <div style="display:flex; gap:1rem; justify-content:center; margin-top:2rem;">
+        <span class="badge badge--project1">Project 1 &mdash; Investigation</span>
+        <span class="badge badge--project2">Project 2 &mdash; Integration</span>
+      </div>
+      <p style="margin-top:3rem; font-size:0.95rem; color:#666;">Use arrow keys or buttons to navigate &bull; Press <code>N</code> to see speaker notes</p>
+    </div>
+    <div class="notes">Welcome everyone. Today we spend the full day working with Claude as our pair-programming partner on real production problems.</div>
+  </section>
+
+  <!-- ============================== SLIDE 1: WHAT IS THIS ============================== -->
+  <section class="slide slide--agenda">
+    <div class="content">
+      <h2>What is Claude Lab?</h2>
+      <p style="font-size:1.2rem; color:#b0b0c0; margin-bottom:2rem;">
+        A structured session where <strong style="color:#e0e0e8;">you solve real RecargaPay problems using Claude as your only tool</strong>.
+        No Stack Overflow. No asking the person next to you. Just you, Claude, and the codebase.
+      </p>
+      <div class="grid-2">
+        <div class="card card--purple">
+          <h3>The Goal</h3>
+          <ul>
+            <li>Learn to use Claude effectively for <strong>investigation</strong>, <strong>integration</strong>, and <strong>coding</strong></li>
+            <li>Build muscle memory for prompting, context management, and iterating</li>
+            <li>Produce real, mergeable outcomes</li>
+          </ul>
+        </div>
+        <div class="card card--orange">
+          <h3>The Rules</h3>
+          <ul class="list-orange">
+            <li>Claude is your <strong>sole assistant</strong> &mdash; no Googling, no asking colleagues</li>
+            <li>You <em>can</em> read existing docs, READMEs, and code</li>
+            <li>Document what worked and what didn't</li>
+            <li>Share findings at the quick share</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="notes">Emphasize: the point is NOT to test Claude, it's to learn how to leverage it. The constraint of "Claude only" forces you to learn prompting skills.</div>
+  </section>
+
+  <!-- ============================== SLIDE 2: FORMAT ============================== -->
+  <section class="slide slide--agenda">
+    <div class="content">
+      <h2>Format</h2>
+      <p style="margin-bottom:1.5rem; color:#b0b0c0;">
+        <strong style="color:#e0e0e8;">2 hours.</strong> That's it. Use them well.
+      </p>
+      <div class="grid-3">
+        <div class="card card--purple" style="text-align:center;">
+          <h3 style="font-size:2rem;">~15 min</h3>
+          <p>Kickoff + setup check</p>
+          <p style="font-size:0.85rem; color:#666;">This deck, team split, verify tools</p>
+        </div>
+        <div class="card card--green" style="text-align:center;">
+          <h3 style="font-size:2rem; color:#4ade80;">~90 min</h3>
+          <p>Lab sprint</p>
+          <p style="font-size:0.85rem; color:#666;">Teams work on their project with Claude</p>
+        </div>
+        <div class="card card--orange" style="text-align:center;">
+          <h3 style="font-size:2rem; color:#fb923c;">~15 min</h3>
+          <p>Quick share</p>
+          <p style="font-size:0.85rem; color:#666;">What you found, best/worst prompt, next steps</p>
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:1.5rem; text-align:center;">
+        <strong class="accent-orange">No time to waste.</strong> Skim the handout (<code>claude-lab/HANDOUT.md</code>) and start working immediately after kickoff.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 3: SETUP CHECK ============================== -->
+  <section class="slide slide--detail">
+    <div class="content">
+      <h2>Setup Checklist</h2>
+      <p style="margin-bottom:1.5rem; color:#888;">Before we start &mdash; make sure you have everything ready.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Everyone Needs</h3>
+          <ul>
+            <li><code>claude</code> CLI installed &amp; authenticated</li>
+            <li>Git access to <code>recarga/recarga-ts</code></li>
+            <li>Git access to <code>recarga/devex</code></li>
+            <li>AWS SSO configured (<code>aws sso login</code>)</li>
+            <li>Docker or Podman running</li>
+            <li>Go 1.21+ installed (for Liga)</li>
+            <li><code>GOPRIVATE=github.com/recarga/*</code> set</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Nice to Have</h3>
+          <ul class="list-green">
+            <li>Project build tool installed (Maven/Gradle/Bazel)</li>
+            <li>VPN access (for devbox)</li>
+            <li><code>direnv</code> configured</li>
+            <li>Familiarity with <code>CLAUDE.md</code> conventions</li>
+            <li>New Relic access (for checking dev startup logs)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:1rem;">
+        <strong class="accent-orange">Quick test:</strong> Run <code>claude --version</code> and <code>go version</code> in your terminal. If either fails, fix it now.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 4: CLAUDE TIPS ============================== -->
+  <section class="slide slide--detail">
+    <div class="content">
+      <h2>Claude Crash Course &mdash; Tips That Matter</h2>
+      <div class="grid-2">
+        <div class="card card--purple">
+          <h3>Context is King</h3>
+          <ul>
+            <li><strong><code>CLAUDE.md</code></strong> at repo root auto-loads context &mdash; read it first</li>
+            <li>Point Claude at specific files: <em>"read src/main/.../SomeConfiguration.java"</em></li>
+            <li>Use <code>/clear</code> to reset context when switching tasks</li>
+            <li>Use <code>checkpoint</code> to save progress mid-session</li>
+          </ul>
+        </div>
+        <div class="card card--green">
+          <h3>Prompting Patterns</h3>
+          <ul class="list-green">
+            <li><strong>Investigate first:</strong> <em>"Explore the codebase and explain how X works"</em></li>
+            <li><strong>Constrain scope:</strong> <em>"Only look at files in repository/src/..."</em></li>
+            <li><strong>Iterate:</strong> Don't write a novel &mdash; short prompts, build on responses</li>
+            <li><strong>Ask for plans:</strong> <em>"Create a plan before writing any code"</em></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card card--orange" style="margin-top:0.5rem;">
+        <h3>Anti-Patterns to Avoid</h3>
+        <ul class="list-orange">
+          <li>Don't paste entire files into prompts &mdash; let Claude read them</li>
+          <li>Don't ask vague questions like <em>"fix everything"</em></li>
+          <li>Don't ignore Claude's questions &mdash; answer them, it's a conversation</li>
+          <li>Don't forget to <strong>verify</strong> &mdash; Claude can be confidently wrong</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 5: PROJECT OVERVIEW ============================== -->
+  <section class="slide slide--agenda">
+    <div class="content" style="text-align:center;">
+      <h2>The Two Projects</h2>
+      <p class="subtitle">Pick your team. Pick your challenge.</p>
+      <div class="grid-2" style="margin-top:2rem;">
+        <div class="card card--purple" style="text-align:left; padding:2.5rem;">
+          <span class="badge badge--project1">Project 1</span>
+          <h2 style="font-size:1.8rem; margin-top:0.5rem;">Bean Loading Detective</h2>
+          <p style="margin-top:1rem;">Investigate why <code>recarga-ts</code> has non-deterministic bean initialization in the <strong>dev environment</strong> but works fine locally.</p>
+          <div style="margin-top:1.5rem;">
+            <span class="accent-purple" style="font-size:0.9rem; font-weight:600;">TYPE: Investigation &amp; Root Cause Analysis</span>
+          </div>
+        </div>
+        <div class="card card--green" style="text-align:left; padding:2.5rem;">
+          <span class="badge badge--project2">Project 2</span>
+          <h2 style="font-size:1.8rem; margin-top:0.5rem;">Liga Integration</h2>
+          <p style="margin-top:1rem;">Integrate <strong>Liga</strong> (from devex) into your team's project to resolve local infrastructure dependencies automatically.</p>
+          <div style="margin-top:1.5rem;">
+            <span class="accent-green" style="font-size:0.9rem; font-weight:600;">TYPE: Integration &amp; Tooling</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 6: PROJECT 1 — CONTEXT ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project1">Project 1</span>
+      <h2>Bean Loading Detective &mdash; The Problem</h2>
+      <p style="margin-bottom:1.5rem;">
+        <code>recarga-ts</code> <strong>canary deployments fail in dev</strong>.
+        Beans fail to wire because dependencies aren't initialized in the right order. Locally, the same code works fine.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Symptoms</h3>
+          <ul>
+            <li>App starts fine locally (same profiles, same config)</li>
+            <li><strong>Canaries fail in dev</strong> &mdash; pods never become ready</li>
+            <li>Bean dependency errors &mdash; <code>APPLICATION FAILED TO START</code></li>
+            <li>Canary eventually rolls back or requires manual retry</li>
+            <li>Non-deterministic &mdash; same image, different results</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Why It Matters</h3>
+          <ul class="list-orange">
+            <li>Blocks deployments &mdash; canaries fail, rollout stalls</li>
+            <li>Erodes confidence in the deploy pipeline</li>
+            <li>Non-deterministic failures are the hardest to debug</li>
+            <li>Could cause <strong>production failures</strong> if the same race exists there</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 7: PROJECT 1 — CLUES ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project1">Project 1</span>
+      <h2>Starting Clues</h2>
+      <p style="margin-bottom:1.5rem; color:#888;">You start with <strong>almost nothing</strong>. That's the point &mdash; use Claude to explore <code>recarga-ts</code> from scratch.</p>
+
+      <div class="card card--purple">
+        <h3>What We Know</h3>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>It's a Spring Boot application</li>
+              <li>Bean dependency wiring fails <strong>in dev but not locally</strong></li>
+              <li>The failure is <strong>non-deterministic</strong> (same image, different outcomes)</li>
+              <li>The repo is <code>recarga/recarga-ts</code></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Where to Look</h3>
+            <ul>
+              <li>Spring configuration classes (<code>@Configuration</code>)</li>
+              <li>Bean dependency annotations (<code>@DependsOn</code>, <code>@Lazy</code>, <code>@Order</code>)</li>
+              <li>Profile-specific properties (dev vs local)</li>
+              <li>Circular dependencies &amp; workarounds</li>
+              <li>External resource connections (DB, Redis, queues)</li>
+              <li><code>@PostConstruct</code> / <code>@EventListener</code> ordering</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card--orange" style="margin-top:0.5rem;">
+        <h3>Canary Failures &amp; Observability</h3>
+        <p style="margin-bottom:0.8rem;">The failures manifest as <strong>canary deployment failures</strong> in dev. Real error logs and deployment history exist in New Relic. Part of this investigation is using Claude to help you:</p>
+        <ul class="list-orange">
+          <li><strong>Query New Relic</strong> for past canary failure logs &mdash; find the actual error messages and stack traces</li>
+          <li><strong>Correlate timestamps</strong> &mdash; which deploys failed, which succeeded, what changed between them?</li>
+          <li><strong>Build context from prod data</strong> &mdash; feed real error logs into Claude to help pattern-match root causes</li>
+          <li>The NR app is <code>ts-worker-app</code> (dev environment) &mdash; check Deployments, Logs, and Errors tabs</li>
+        </ul>
+      </div>
+
+      <div class="highlight-box--purple highlight-box" style="margin-top:0.5rem;">
+        <strong class="accent-purple">Key question:</strong> What in the dev environment makes bean creation order differ from local?
+        Think about: network latency, connection pool timing, conditional beans, JVM class-scanning order, resource availability at startup.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 8: PROJECT 1 — MISSION ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project1">Project 1</span>
+      <h2>Your Mission</h2>
+
+      <div class="step-row"><span class="step-num">1</span>
+        <div><strong>Explore the codebase</strong><br><span style="color:#888;">Ask Claude to explore <code>recarga-ts</code> from scratch. Understand the module structure, configuration classes, and how beans are wired.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num">2</span>
+        <div><strong>Map the dependency graph</strong><br><span style="color:#888;">Find all <code>@Configuration</code> classes and trace bean dependencies. Identify circular chains, <code>@Lazy</code> workarounds, and ordering issues.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num">3</span>
+        <div><strong>Compare dev vs local</strong><br><span style="color:#888;">What configuration differences could affect bean initialization timing? Connection pools? Timeouts? Conditional properties? External resource availability?</span></div>
+      </div>
+      <div class="step-row"><span class="step-num">4</span>
+        <div><strong>Identify the non-determinism sources</strong><br><span style="color:#888;">Which beans depend on external resources that may behave differently in dev vs local? What makes the ordering non-deterministic?</span></div>
+      </div>
+      <div class="step-row"><span class="step-num">5</span>
+        <div><strong>Propose a fix strategy</strong><br><span style="color:#888;">Write a design doc with Claude. Prioritize: minimal change that fixes the symptom vs. proper long-term refactor.</span></div>
+      </div>
+
+      <div class="highlight-box" style="margin-top:1rem;">
+        <strong class="accent-orange">Deliverable:</strong> A document (markdown or notion) with root cause analysis, dependency graph visualization, and proposed fix strategy.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 9: PROJECT 1 — STARTER PROMPTS ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project1">Project 1</span>
+      <h2>Starter Prompts</h2>
+      <p style="margin-bottom:1.5rem; color:#888;">Copy-paste these to get going. Iterate from the responses.</p>
+
+      <pre><code><span class="comment"># 1. Explore from scratch</span>
+<span class="string">"Explore the recarga-ts codebase. What's the module structure? Where are
+the Spring @Configuration classes? How is the application bootstrapped?"</span>
+
+<span class="comment"># 2. Map bean dependencies</span>
+<span class="string">"Find all @Configuration classes and list every @Bean method with its
+dependencies. Flag any circular references you detect."</span>
+
+<span class="comment"># 3. Find fragile patterns</span>
+<span class="string">"Search the codebase for all uses of @Lazy, @DependsOn, @PostConstruct,
+@EventListener(ContextRefreshedEvent), allow-circular-references, and
+allow-bean-definition-overriding. Explain why each exists."</span>
+
+<span class="comment"># 4. Profile comparison</span>
+<span class="string">"Compare the dev and local profile configurations. What differences could
+affect Spring bean initialization order or timing? Look at connection
+pools, timeouts, conditional properties, external endpoints."</span>
+
+<span class="comment"># 5. Mine the canary failures</span>
+<span class="string">"Help me query New Relic for recent canary deployment failures in
+ts-worker-app (dev). I want to find the startup error logs, specifically
+APPLICATION FAILED TO START messages. Let's correlate which beans
+fail across different deploys."</span>
+
+<span class="comment"># 6. Root cause hypothesis</span>
+<span class="string">"Given the canary failure logs we found and that the app starts fine
+locally, what environmental factors could cause bean creation order
+to differ? Consider: JVM class loading, connection pool timing,
+conditional beans, network latency, resource availability."</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 10: PROJECT 2 — CONTEXT ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project2">Project 2</span>
+      <h2>Local Dev Setup &mdash; The Opportunity</h2>
+      <p style="margin-bottom:1.5rem;">
+        <code>recarga-users</code> and <code>recarga-ts</code> already have a streamlined local dev setup:
+        <strong>mise</strong> for tooling + <strong>Liga</strong> for infra dependencies. Your project probably doesn't. Let's fix that.
+      </p>
+      <div class="flow">
+        <div class="flow-step"><code>mise run setup</code><br><small>tools + liga installed</small></div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step" style="border-color:rgba(96,165,250,0.4); background:rgba(96,165,250,0.08);">
+          <code>mise run start</code><br><small>liga resolves deps, app starts</small>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step--green flow-step">App running locally<br><small>infra on containers + dev DBs</small></div>
+      </div>
+      <div class="grid-2" style="margin-top:1.5rem;">
+        <div class="card">
+          <h3>What This Setup Does</h3>
+          <ul class="list-green">
+            <li><strong>mise.toml</strong> &mdash; pins tools (Java, Go, Bazel, AWS CLI) and defines tasks</li>
+            <li><strong>Liga</strong> &mdash; resolves <code>{{ domain/resource }}</code> placeholders to local containers or dev endpoints</li>
+            <li><strong>Spring profiles</strong> <code>dev,local,liga</code> &mdash; layered config overrides</li>
+            <li>One command to go from clone to running: <code>mise run start</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Why It Matters</h3>
+          <ul class="list-orange">
+            <li>New devs set up in minutes, not hours</li>
+            <li>No hardcoded connection strings</li>
+            <li>Local containers shared across repos (same Redis, LocalStack)</li>
+            <li>Infra catalog in <code>devex/domains/legacy/</code> is the source of truth</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 11: PROJECT 2 — HOW IT WORKS ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project2">Project 2</span>
+      <h2>How It Works &mdash; The Stack</h2>
+
+      <div class="grid-2">
+        <div>
+          <h3>mise.toml (task runner + toolchain)</h3>
+          <pre><code><span class="comment"># Pin tools</span>
+[tools]
+bazel = <span class="string">"7.6.1"</span>
+go = <span class="string">"latest"</span>
+
+<span class="comment"># Task chain: check AWS &rarr; liga &rarr; start</span>
+[tasks.liga]
+depends = [<span class="string">"check-aws-profile"</span>]
+run = <span class="string">"liga -f application.liga.properties -e local"</span>
+
+[tasks.start]
+depends = [<span class="string">"liga"</span>]
+run = <span class="string">"bazel run //:run --jvmopt='-Dspring.profiles.active=dev,local,liga'"</span></code></pre>
+
+          <h3 style="margin-top:1rem;">application.liga.properties (input)</h3>
+          <pre><code><span class="comment"># Committed &mdash; placeholders</span>
+spring.redis.url=<span class="string">{{ legacy/ts-redis }}</span>
+sqs.queue.profile=<span class="string">{{ legacy/sqs-profile }}</span>
+kafka.brokers=<span class="string">{{ legacy/ts-msk }}</span></code></pre>
+        </div>
+        <div>
+          <h3>The Catalog (<code>devex</code> repo)</h3>
+          <p style="margin-bottom:0.5rem; font-size:0.95rem;">Resources are registered in <code>devex/domains/legacy/index.ts</code> using Pulumi Reference components. Liga reads the stored metadata from S3.</p>
+          <pre><code><span class="comment">// devex/domains/legacy/index.ts</span>
+<span class="keyword">new</span> SqsReference(<span class="string">"sqs-profile"</span>, {
+  queueName: <span class="string">"sqs-profile"</span>,
+});
+<span class="keyword">new</span> RedisReference(<span class="string">"ts-redis"</span>, {
+  endpoint: <span class="string">"ts-redis.xxx.cache.amazonaws.com"</span>,
+});</code></pre>
+
+          <h3 style="margin-top:1rem;">Profile layering</h3>
+          <table>
+            <tr><td><code>dev</code></td><td>Remote DBs, dev endpoints</td></tr>
+            <tr><td><code>local</code></td><td>Overrides timeouts, pool sizes</td></tr>
+            <tr><td><code>liga</code></td><td><strong>Last = wins</strong>. Points infra to localhost</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 12: PROJECT 2 — REFERENCE REPOS ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project2">Project 2</span>
+      <h2>Reference Implementations</h2>
+      <p style="margin-bottom:1.5rem; color:#888;">Study these repos &mdash; your goal is to replicate this pattern in your own project.</p>
+
+      <div class="grid-2">
+        <div class="card card--green">
+          <h3><code>recarga-users</code></h3>
+          <ul class="list-green">
+            <li><code>mise.toml</code> &mdash; setup, liga, start tasks</li>
+            <li><code>repository/config/application.liga.properties</code> &mdash; ~100 placeholders (SQS, S3, SNS, Redis, Temporal)</li>
+            <li><code>.scripts/check-aws-profile.sh</code></li>
+            <li><code>DEVELOP.md</code> &mdash; onboarding doc</li>
+            <li>Profile: <code>dev,local,liga</code></li>
+          </ul>
+        </div>
+        <div class="card card--green">
+          <h3><code>recarga-ts</code></h3>
+          <ul class="list-green">
+            <li>Same <code>mise.toml</code> pattern</li>
+            <li><code>src/main/resources/config/application.liga.properties</code> &mdash; SQS, Redis, Kafka, RabbitMQ, OpenSearch, Temporal</li>
+            <li>Extra tasks: <code>rabbitmq-wait</code>, <code>rabbitmq-exchanges</code></li>
+            <li>Env vars for LocalStack in start task</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card--orange" style="margin-top:0.5rem;">
+        <h3>The Catalog: <code>devex/domains/legacy/index.ts</code></h3>
+        <p>All <code>{{ legacy/... }}</code> resource paths resolve against entries registered here. If your infra dependency isn't in the catalog yet, you'll need to add a Reference component. Repo: <code>github.com/recarga/devex</code></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 13: PROJECT 2 — MISSION ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project2">Project 2</span>
+      <h2>Your Mission</h2>
+
+      <div class="step-row"><span class="step-num step-num--green">1</span>
+        <div><strong>Study the reference</strong><br><span style="color:#888;">Clone <code>recarga-users</code> or <code>recarga-ts</code>. Read their <code>mise.toml</code>, <code>application.liga.properties</code>, and <code>DEVELOP.md</code>. Ask Claude to explain the full flow.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num step-num--green">2</span>
+        <div><strong>Audit your project</strong><br><span style="color:#888;">Ask Claude to scan your project's config files and find all infra dependencies (Redis, SQS, Kafka, DBs, etc). What's hardcoded? What's in env vars?</span></div>
+      </div>
+      <div class="step-row"><span class="step-num step-num--green">3</span>
+        <div><strong>Create <code>mise.toml</code></strong><br><span style="color:#888;">Define toolchain, setup tasks, liga task, and start task. Follow the <code>recarga-ts</code> pattern.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num step-num--green">4</span>
+        <div><strong>Create the Liga input file</strong><br><span style="color:#888;">Map your infra deps to <code>{{ legacy/resource-name }}</code> placeholders. Check <code>devex/domains/legacy/index.ts</code> for available resources. Add missing ones if needed.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num step-num--green">5</span>
+        <div><strong>Wire it up and test</strong><br><span style="color:#888;">Run <code>mise run start</code>. Verify your app starts with local containers + dev DBs. Fix issues with Claude.</span></div>
+      </div>
+      <div class="step-row"><span class="step-num step-num--green">6</span>
+        <div><strong>Ship it</strong><br><span style="color:#888;">Update <code>.gitignore</code>, write a <code>DEVELOP.md</code>, open a PR.</span></div>
+      </div>
+
+      <div class="highlight-box--green highlight-box" style="margin-top:0.5rem;">
+        <strong class="accent-green">Deliverable:</strong> <code>mise run start</code> works from a clean clone of your repo. PR opened with <code>mise.toml</code>, liga input file, <code>DEVELOP.md</code>, and <code>.gitignore</code> updates.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 14: PROJECT 2 — STARTER PROMPTS ============================== -->
+  <section class="slide slide--project">
+    <div class="content">
+      <span class="badge badge--project2">Project 2</span>
+      <h2>Starter Prompts</h2>
+      <p style="margin-bottom:1.5rem; color:#888;">Use these as starting points. Adapt to your project.</p>
+
+      <pre><code><span class="comment"># 1. Understand the reference implementation</span>
+<span class="string">"Read mise.toml, DEVELOP.md, and application.liga.properties in
+recarga-users (or recarga-ts). Explain the full local dev setup
+flow from clone to running app."</span>
+
+<span class="comment"># 2. Audit my project</span>
+<span class="string">"Scan all config files in this project. List every external infra
+dependency (Redis, SQS, Kafka, RabbitMQ, DBs, Temporal, etc).
+Show me what's hardcoded vs. externalized."</span>
+
+<span class="comment"># 3. Check the devex catalog</span>
+<span class="string">"Read devex/domains/legacy/index.ts. Which of my project's infra
+dependencies are already registered? Which ones are missing and
+need new Reference components?"</span>
+
+<span class="comment"># 4. Create mise.toml</span>
+<span class="string">"Create a mise.toml for this project following the recarga-ts pattern.
+Include: tool pinning, setup task, check-aws-profile, liga task,
+and start task with the right Spring profiles."</span>
+
+<span class="comment"># 5. Create the liga input file</span>
+<span class="string">"Create an application.liga.properties (or .env.liga) mapping each
+infra dependency to its {{ legacy/resource-name }} placeholder.
+Use the resource names from the devex catalog."</span>
+
+<span class="comment"># 6. Troubleshoot</span>
+<span class="string">"mise run start fails because liga can't resolve {{ legacy/my-redis }}.
+Help me debug: is it in the devex catalog? Do I have AWS creds?
+Should I add a new Reference component?"</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDE 15: GO! ============================== -->
+  <section class="slide slide--hands-on">
+    <div class="content" style="text-align:center;">
+      <p style="font-size:4rem; margin-bottom:1rem;">&#x1F680;</p>
+      <h1 style="font-size:3.5rem;">Go Build.</h1>
+      <p class="subtitle" style="font-size:1.3rem; margin-top:1rem;">
+        Open your terminal. <code>cd</code> to your project. Run <code>claude</code>.<br>
+        Your only limit is how well you can ask for help.
+      </p>
+      <div style="margin-top:3rem; display:flex; gap:2rem; justify-content:center;">
+        <div class="card" style="padding:1.5rem 2rem; text-align:center; width:auto;">
+          <code style="font-size:1.1rem; color:#a78bfa;">claude</code>
+          <p style="font-size:0.85rem; margin-top:0.5rem; color:#666;">Start a session</p>
+        </div>
+        <div class="card" style="padding:1.5rem 2rem; text-align:center; width:auto;">
+          <code style="font-size:1.1rem; color:#4ade80;">checkpoint</code>
+          <p style="font-size:0.85rem; margin-top:0.5rem; color:#666;">Save your progress</p>
+        </div>
+        <div class="card" style="padding:1.5rem 2rem; text-align:center; width:auto;">
+          <code style="font-size:1.1rem; color:#fb923c;">/clear</code>
+          <p style="font-size:0.85rem; margin-top:0.5rem; color:#666;">Reset context</p>
+        </div>
+      </div>
+      <p style="margin-top:3rem; color:#555; font-size:0.95rem;">
+        See the <strong>reference handout</strong> (<code>claude-lab/HANDOUT.md</code>) for detailed instructions during the lab.
+      </p>
+    </div>
+  </section>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<div class="nav">
+  <button onclick="prev()" id="btn-prev">&larr; Prev</button>
+  <button onclick="next()" id="btn-next">Next &rarr;</button>
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  function go(n) {
+    current = Math.max(0, Math.min(n, slides.length - 1));
+    deck.style.transform = `translateX(-${current * 100}vw)`;
+    progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  function next() { go(current + 1); }
+  function prev() { go(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    if (e.key === 'n' || e.key === 'N') {
+      const notes = slides[current].querySelector('.notes');
+      if (notes) alert(notes.textContent);
+    }
+  });
+
+  go(0);
+</script>
+
+</body>
+</html>
