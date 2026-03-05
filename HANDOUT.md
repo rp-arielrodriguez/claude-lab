@@ -71,6 +71,7 @@ The failures are visible in **New Relic** — this is a key part of the investig
 - Correlate timestamps — which deploys failed vs succeeded, what changed?
 - Feed real error logs into Claude to pattern-match across failures
 - Look for: which beans/configurations appear in errors, are they always the same or different each time?
+- There's more than one way to query New Relic. The UI is one. Ask Claude what else is available — you might find a more programmatic approach useful for correlating data across deploys. An API key has been provisioned for this.
 
 ### Investigation Strategy
 
